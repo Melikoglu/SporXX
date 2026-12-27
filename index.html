@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SporXX</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <!-- HLS (m3u8) yayınları için -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     * {
       margin: 0;
@@ -57,7 +59,7 @@
       position: absolute;
       top: 64px;
       left: 20px;
-      width: 270px;
+      width: 250px;
       background: #0d0d0d;
       border: 1px solid #262626;
       border-radius: 12px;
@@ -74,13 +76,13 @@
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       padding: 10px 12px;
       border-radius: 8px;
       background: transparent;
       border: none;
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
@@ -92,14 +94,14 @@
       background: #1a1a1a;
     }
 
-    /* Büyütülmüş kanal logosu */
+    /* Küçültülmüş kanal logosu */
     .channel-item img {
-      width: 46px;
-      height: 46px;
-      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
       object-fit: contain;
       background: #ffffff;
-      padding: 3px;
+      padding: 2px;
       flex-shrink: 0;
     }
 
@@ -114,21 +116,34 @@
       gap: 18px;
     }
 
-    /* Şekilli SporXX Başlığı */
+    /* Hareketli ve Parlayan SporXX Başlığı */
     .brand-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(32px, 5vw, 48px);
+      font-size: clamp(34px, 5.5vw, 52px);
       font-weight: 700;
-      letter-spacing: 2px;
-      color: #ffffff;
+      letter-spacing: 3px;
       text-transform: uppercase;
       user-select: none;
-      text-shadow: 0 0 24px rgba(255, 255, 255, 0.15);
+      background: linear-gradient(90deg, #ffffff 0%, #ef4444 35%, #ff8a8a 50%, #ef4444 65%, #ffffff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 3s linear infinite, glowPulse 2.2s ease-in-out infinite alternate;
     }
 
-    .brand-title span {
-      color: #ef4444;
-      text-shadow: 0 0 18px rgba(239, 68, 68, 0.65);
+    @keyframes shine {
+      to {
+        background-position: 200% center;
+      }
+    }
+
+    @keyframes glowPulse {
+      from {
+        filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.35));
+      }
+      to {
+        filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.85));
+      }
     }
 
     .player-wrapper {
@@ -145,6 +160,18 @@
       justify-content: center;
     }
 
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+      display: none;
+    }
+
+    video.active {
+      display: block;
+    }
+
     /* Başlangıçta gizli rozet */
     .player-badge {
       position: absolute;
@@ -159,6 +186,7 @@
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
+      z-index: 10;
     }
 
     .player-badge.visible {
@@ -166,12 +194,12 @@
     }
 
     .player-badge img {
-      width: 28px;
-      height: 28px;
-      border-radius: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
       object-fit: contain;
       background: #ffffff;
-      padding: 2px;
+      padding: 1px;
     }
 
     .live-dot {
@@ -179,12 +207,19 @@
       height: 8px;
       border-radius: 50%;
       background: #ef4444;
+      animation: dotBlink 1.2s infinite;
+    }
+
+    @keyframes dotBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
     }
 
     .screen-placeholder {
       text-align: center;
-      color: #555555;
-      font-size: 14px;
+      color: #777777;
+      font-size: 16px;
+      font-weight: 500;
       padding: 20px;
     }
 
@@ -198,6 +233,7 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
+      z-index: 10;
     }
 
     .ctrl-btn {
@@ -224,7 +260,12 @@
     </button>
 
     <div class="channels-menu" id="channelsMenu">
-      <button class="channel-item" onclick="selectChannel('Beinsports 1 HD', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgAX8h2idhHh9982jnF1ehgY7dh_eVtvVNgi6q8g7Jhw&s=10', this)">
+      <button class="channel-item" onclick="selectChannel(
+        'Beinsports 1 HD',
+        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgAX8h2idhHh9982jnF1ehgY7dh_eVtvVNgi6q8g7Jhw&s=10',
+        'https://fullhdmacizle2.com/api/channels/216/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjaGFubmVsSWQiOjIxNiwiaXAiOiI4OC4yMzIuMjAwLjQ2IiwiaWF0IjoxNzk4Mzk5MzM0LCJleHAiOjE3OTg0MDExMzR9.VOv00h3iNmb8_Z3yBulzuX74ZiLY1WhOHd8kKEK_Jng',
+        this
+      )">
         <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgAX8h2idhHh9982jnF1ehgY7dh_eVtvVNgi6q8g7Jhw&s=10" alt="Beinsports 1 HD">
         <span>Beinsports 1 HD</span>
       </button>
@@ -232,7 +273,7 @@
   </header>
 
   <main>
-    <div class="brand-title">Spor<span>XX</span></div>
+    <div class="brand-title">SporXX</div>
 
     <div class="player-wrapper" id="playerBox">
       <div class="player-badge" id="playerBadge">
@@ -241,7 +282,9 @@
         <span id="activeTitle"></span>
       </div>
 
-      <div class="screen-placeholder" id="screenText"></div>
+      <video id="videoPlayer" controls playsinline></video>
+
+      <div class="screen-placeholder" id="screenText">Lütfen kanal seçiniz</div>
 
       <div class="player-controls">
         <button class="ctrl-btn" onclick="toggleFullscreen()">⛶ Tam Ekran</button>
@@ -252,6 +295,9 @@
   <script>
     const menuBtn = document.getElementById('menuBtn');
     const channelsMenu = document.getElementById('channelsMenu');
+    const video = document.getElementById('videoPlayer');
+    const screenText = document.getElementById('screenText');
+    let hls = null;
 
     menuBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -262,15 +308,36 @@
       channelsMenu.classList.remove('open');
     });
 
-    function selectChannel(name, logoUrl, el) {
+    function selectChannel(name, logoUrl, streamUrl, el) {
       document.querySelectorAll('.channel-item').forEach(btn => btn.classList.remove('active'));
       if (el) el.classList.add('active');
 
       document.getElementById('activeTitle').textContent = name;
       document.getElementById('activeLogo').src = logoUrl;
       document.getElementById('playerBadge').classList.add('visible');
-      document.getElementById('screenText').textContent = name + ' seçili';
+      screenText.style.display = 'none';
+      video.classList.add('active');
       channelsMenu.classList.remove('open');
+
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      if (Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(streamUrl);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          video.play().catch(() => {});
+        });
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = streamUrl;
+        video.play().catch(() => {});
+      } else {
+        video.src = streamUrl;
+        video.play().catch(() => {});
+      }
     }
 
     function toggleFullscreen() {
