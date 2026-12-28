@@ -315,15 +315,21 @@
         0 0 40px rgba(239, 68, 68, 0.08);
     }
 
-    video {
+    video,
+    iframe.yt-player {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      border: none;
       background: #000000;
       display: none;
     }
 
-    video.active {
+    video {
+      object-fit: contain;
+    }
+
+    video.active,
+    iframe.yt-player.active {
       display: block;
     }
 
@@ -450,7 +456,7 @@
       <button class="channels-btn" id="menuBtn">
         <span>☰</span>
         <span>Kanallar</span>
-        <span class="count-pill">2</span>
+        <span class="count-pill">5</span>
       </button>
 
       <div class="channels-menu" id="channelsMenu">
@@ -461,9 +467,27 @@
 
         <div class="channel-list">
           <button class="channel-item" onclick="selectChannel(
+            'beIN SPORTS 1 HD',
+            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgAX8h2idhHh9982jnF1ehgY7dh_eVtvVNgi6q8g7Jhw&s=10',
+            'https://t24durdencdn16.xyz/b1/mono.m3u8',
+            'hls',
+            this
+          )">
+            <div class="channel-logo-box">
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgAX8h2idhHh9982jnF1ehgY7dh_eVtvVNgi6q8g7Jhw&s=10" alt="beIN SPORTS 1 HD">
+            </div>
+            <div class="channel-meta">
+              <span class="channel-name">beIN SPORTS 1 HD</span>
+              <span class="channel-sub"><span class="mini-live-dot"></span> Canlı Yayın</span>
+            </div>
+            <span class="hd-badge">HD</span>
+          </button>
+
+          <button class="channel-item" onclick="selectChannel(
             'TRT Spor HD',
             'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEpklM1zx--fXbT5IIEfaN1TfaSMftopnes4bVe1fQDA&s=10',
             'https://tv-trtspor1.medya.trt.com.tr/master.m3u8',
+            'hls',
             this
           )">
             <div class="channel-logo-box">
@@ -480,6 +504,7 @@
             'A Spor HD',
             'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZ7eKTVYbLVQ1xx6K30GKtiBoeuGRzl_1SB3I-P_dF-w&s=10',
             'https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8',
+            'hls',
             this
           )">
             <div class="channel-logo-box">
@@ -487,6 +512,40 @@
             </div>
             <div class="channel-meta">
               <span class="channel-name">A Spor HD</span>
+              <span class="channel-sub"><span class="mini-live-dot"></span> Canlı Yayın</span>
+            </div>
+            <span class="hd-badge">HD</span>
+          </button>
+
+          <button class="channel-item" onclick="selectChannel(
+            'HT Spor HD',
+            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLbqhksCyoiAOo5ES6EtYnRvjog_dhDxrEUjb-MTk92g&s=10',
+            'https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web',
+            'hls',
+            this
+          )">
+            <div class="channel-logo-box">
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLbqhksCyoiAOo5ES6EtYnRvjog_dhDxrEUjb-MTk92g&s=10" alt="HT Spor HD">
+            </div>
+            <div class="channel-meta">
+              <span class="channel-name">HT Spor HD</span>
+              <span class="channel-sub"><span class="mini-live-dot"></span> Canlı Yayın</span>
+            </div>
+            <span class="hd-badge">HD</span>
+          </button>
+
+          <button class="channel-item" onclick="selectChannel(
+            'beIN SPORTS Haber HD',
+            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEquCcwVvqaxXbnfjjHX7CHWRxAnikFBc_UwgFnoJW_g&s=10',
+            'i7UpPgxfZZ8',
+            'youtube',
+            this
+          )">
+            <div class="channel-logo-box">
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEquCcwVvqaxXbnfjjHX7CHWRxAnikFBc_UwgFnoJW_g&s=10" alt="beIN SPORTS Haber HD">
+            </div>
+            <div class="channel-meta">
+              <span class="channel-name">beIN SPORTS Haber HD</span>
               <span class="channel-sub"><span class="mini-live-dot"></span> Canlı Yayın</span>
             </div>
             <span class="hd-badge">HD</span>
@@ -514,6 +573,12 @@
       </div>
 
       <video id="videoPlayer" controls playsinline></video>
+      <iframe
+        id="ytPlayer"
+        class="yt-player"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+      ></iframe>
 
       <div class="screen-placeholder" id="screenText">
         <div class="placeholder-icon">▶</div>
@@ -531,6 +596,7 @@
     const menuBtn = document.getElementById('menuBtn');
     const channelsMenu = document.getElementById('channelsMenu');
     const video = document.getElementById('videoPlayer');
+    const ytPlayer = document.getElementById('ytPlayer');
     const screenText = document.getElementById('screenText');
     let hls = null;
 
@@ -543,7 +609,7 @@
       channelsMenu.classList.remove('open');
     });
 
-    function selectChannel(name, logoUrl, streamUrl, el) {
+    function selectChannel(name, logoUrl, streamUrl, type, el) {
       document.querySelectorAll('.channel-item').forEach(btn => btn.classList.remove('active'));
       if (el) el.classList.add('active');
 
@@ -551,13 +617,25 @@
       document.getElementById('activeLogo').src = logoUrl;
       document.getElementById('playerBadge').classList.add('visible');
       screenText.style.display = 'none';
-      video.classList.add('active');
       channelsMenu.classList.remove('open');
 
       if (hls) {
         hls.destroy();
         hls = null;
       }
+
+      if (type === 'youtube') {
+        video.pause();
+        video.removeAttribute('src');
+        video.classList.remove('active');
+        ytPlayer.src = `https://www.youtube.com/embed/${streamUrl}?autoplay=1&rel=0`;
+        ytPlayer.classList.add('active');
+        return;
+      }
+
+      ytPlayer.src = '';
+      ytPlayer.classList.remove('active');
+      video.classList.add('active');
 
       if (Hls.isSupported()) {
         hls = new Hls();
