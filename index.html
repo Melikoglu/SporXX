@@ -3,11 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SporXX</title>
+  <title>SporXX — Canlı Yayın</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
   <!-- HLS (m3u8) yayınları için -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
+    :root {
+      --bg: #050507;
+      --surface: rgba(18, 18, 22, 0.85);
+      --surface-hover: rgba(34, 34, 42, 0.9);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --accent: #ef4444;
+      --accent-glow: rgba(239, 68, 68, 0.45);
+      --text: #f5f5f7;
+      --muted: #8e8e98;
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -16,60 +28,137 @@
     }
 
     body {
-      background-color: #000000;
-      color: #ffffff;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(239, 68, 68, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(239, 68, 68, 0.06), transparent 40%),
+        radial-gradient(circle at 15% 75%, rgba(255, 255, 255, 0.03), transparent 40%);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
 
     /* Üst Bar */
     header {
       width: 100%;
-      padding: 16px 20px;
+      padding: 16px 24px;
       display: flex;
-      justify-content: flex-start;
+      justify-content: space-between;
       align-items: center;
+      background: rgba(5, 5, 7, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
       position: relative;
       z-index: 50;
     }
 
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+    }
+
     .channels-btn {
-      background: #111111;
-      color: #ffffff;
-      border: 1px solid #262626;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
       padding: 10px 18px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
-      transition: background 0.2s, border-color 0.2s;
+      gap: 10px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
     }
 
     .channels-btn:hover {
-      background: #1a1a1a;
-      border-color: #3f3f3f;
+      background: var(--surface-hover);
+      border-color: rgba(239, 68, 68, 0.5);
+      transform: translateY(-1px);
     }
 
-    /* Açılır Menü */
+    .channels-btn .count-pill {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+    }
+
+    /* Modern Açılır Kanal Listesi */
     .channels-menu {
       position: absolute;
-      top: 64px;
-      left: 20px;
-      width: 250px;
-      background: #0d0d0d;
-      border: 1px solid #262626;
-      border-radius: 12px;
-      padding: 8px;
+      top: 52px;
+      left: 0;
+      width: 310px;
+      background: rgba(14, 14, 18, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 10px;
       display: none;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.03);
+      animation: menuFade 0.18s ease-out;
+    }
+
+    @keyframes menuFade {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .channels-menu.open {
       display: block;
+    }
+
+    .menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px 10px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+    }
+
+    .channel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .channel-item {
@@ -78,52 +167,121 @@
       align-items: center;
       gap: 12px;
       padding: 10px 12px;
-      border-radius: 8px;
-      background: transparent;
-      border: none;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 600;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      color: var(--text);
       cursor: pointer;
       text-align: left;
-      transition: background 0.2s;
+      transition: all 0.2s ease;
     }
 
-    .channel-item:hover,
+    .channel-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border-strong);
+      transform: translateX(3px);
+    }
+
     .channel-item.active {
-      background: #1a1a1a;
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.45);
+      box-shadow: inset 0 0 18px rgba(239, 68, 68, 0.08);
     }
 
-    .channel-item img {
-      width: 36px;
-      height: 36px;
-      border-radius: 6px;
-      object-fit: contain;
+    .channel-logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
       background: #ffffff;
-      padding: 2px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
 
-    /* Ortalanmış Ekran Alanı */
+    .channel-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .channel-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .channel-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .channel-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: dotBlink 1.3s infinite;
+    }
+
+    .hd-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e5e5ea;
+      border: 1px solid var(--border);
+      letter-spacing: 0.4px;
+    }
+
+    .channel-item.active .hd-badge {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* Ana İçerik */
     main {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      gap: 18px;
+      padding: 28px 20px 40px;
+      gap: 22px;
     }
 
     /* Hareketli ve Parlayan SporXX Başlığı */
+    .brand-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
     .brand-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(34px, 5.5vw, 52px);
+      font-size: clamp(36px, 5.5vw, 56px);
       font-weight: 700;
-      letter-spacing: 3px;
+      letter-spacing: 4px;
       text-transform: uppercase;
       user-select: none;
-      background: linear-gradient(90deg, #ffffff 0%, #ef4444 35%, #ff8a8a 50%, #ef4444 65%, #ffffff 100%);
+      background: linear-gradient(90deg, #ffffff 0%, #ef4444 30%, #ffb3b3 50%, #ef4444 70%, #ffffff 100%);
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -131,32 +289,30 @@
     }
 
     @keyframes shine {
-      to {
-        background-position: 200% center;
-      }
+      to { background-position: 200% center; }
     }
 
     @keyframes glowPulse {
-      from {
-        filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.35));
-      }
-      to {
-        filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.85));
-      }
+      from { filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.3)); }
+      to { filter: drop-shadow(0 0 24px rgba(239, 68, 68, 0.85)); }
     }
 
+    /* Oynatıcı Çerçevesi */
     .player-wrapper {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       aspect-ratio: 16 / 9;
-      background: #080808;
-      border: 1px solid #1f1f1f;
-      border-radius: 14px;
+      background: #07070a;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
       overflow: hidden;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.85),
+        0 0 40px rgba(239, 68, 68, 0.08);
     }
 
     video {
@@ -171,18 +327,19 @@
       display: block;
     }
 
-    /* Başlangıçta gizli rozet */
+    /* Sol Üst Kanal Rozeti (Başlangıçta gizli) */
     .player-badge {
       position: absolute;
-      top: 14px;
-      left: 14px;
+      top: 16px;
+      left: 16px;
       display: none;
       align-items: center;
       gap: 10px;
-      background: rgba(0, 0, 0, 0.75);
-      border: 1px solid #262626;
-      padding: 6px 12px;
-      border-radius: 8px;
+      background: rgba(10, 10, 14, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      padding: 6px 14px 6px 8px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
       z-index: 10;
@@ -195,7 +352,7 @@
     .player-badge img {
       width: 24px;
       height: 24px;
-      border-radius: 4px;
+      border-radius: 5px;
       object-fit: contain;
       background: #ffffff;
       padding: 1px;
@@ -205,7 +362,8 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #ef4444;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
       animation: dotBlink 1.2s infinite;
     }
 
@@ -214,65 +372,139 @@
       50% { opacity: 0.3; }
     }
 
+    /* Boş Ekran Mesajı */
     .screen-placeholder {
       text-align: center;
-      color: #777777;
-      font-size: 16px;
-      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
       padding: 20px;
     }
 
+    .placeholder-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #a1a1aa;
+    }
+
+    .placeholder-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: #a1a1aa;
+    }
+
+    /* Alt Kontrol Çubuğu */
     .player-controls {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      padding: 12px 16px;
-      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      padding: 14px 18px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
       z-index: 10;
+      pointer-events: none;
     }
 
     .ctrl-btn {
-      background: transparent;
-      border: none;
-      color: #e5e5e5;
-      font-size: 14px;
-      font-weight: 500;
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: #f5f5f7;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      padding: 6px 10px;
-      border-radius: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
     }
 
     .ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--border-strong);
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 14px 16px; }
+      .status-pill { display: none; }
+      .channels-menu { width: min(300px, calc(100vw - 32px)); }
     }
   </style>
 </head>
 <body>
 
   <header>
-    <button class="channels-btn" id="menuBtn">
-      <span>☰</span> Kanallar
-    </button>
-
-    <div class="channels-menu" id="channelsMenu">
-      <button class="channel-item" onclick="selectChannel(
-        'TRT Spor HD',
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEpklM1zx--fXbT5IIEfaN1TfaSMftopnes4bVe1fQDA&s=10',
-        'https://tv-trtspor1.medya.trt.com.tr/master.m3u8',
-        this
-      )">
-        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEpklM1zx--fXbT5IIEfaN1TfaSMftopnes4bVe1fQDA&s=10" alt="TRT Spor HD">
-        <span>TRT Spor HD</span>
+    <div class="header-left">
+      <button class="channels-btn" id="menuBtn">
+        <span>☰</span>
+        <span>Kanallar</span>
+        <span class="count-pill">2</span>
       </button>
+
+      <div class="channels-menu" id="channelsMenu">
+        <div class="menu-header">
+          <span>Canlı Spor Kanalları</span>
+          <span>HD</span>
+        </div>
+
+        <div class="channel-list">
+          <button class="channel-item" onclick="selectChannel(
+            'TRT Spor HD',
+            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEpklM1zx--fXbT5IIEfaN1TfaSMftopnes4bVe1fQDA&s=10',
+            'https://tv-trtspor1.medya.trt.com.tr/master.m3u8',
+            this
+          )">
+            <div class="channel-logo-box">
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEpklM1zx--fXbT5IIEfaN1TfaSMftopnes4bVe1fQDA&s=10" alt="TRT Spor HD">
+            </div>
+            <div class="channel-meta">
+              <span class="channel-name">TRT Spor HD</span>
+              <span class="channel-sub"><span class="mini-live-dot"></span> Canlı Yayın</span>
+            </div>
+            <span class="hd-badge">HD</span>
+          </button>
+
+          <button class="channel-item" onclick="selectChannel(
+            'A Spor HD',
+            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZ7eKTVYbLVQ1xx6K30GKtiBoeuGRzl_1SB3I-P_dF-w&s=10',
+            'https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8',
+            this
+          )">
+            <div class="channel-logo-box">
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZ7eKTVYbLVQ1xx6K30GKtiBoeuGRzl_1SB3I-P_dF-w&s=10" alt="A Spor HD">
+            </div>
+            <div class="channel-meta">
+              <span class="channel-name">A Spor HD</span>
+              <span class="channel-sub"><span class="mini-live-dot"></span> Canlı Yayın</span>
+            </div>
+            <span class="hd-badge">HD</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>Yayın Sistemi Aktif</span>
     </div>
   </header>
 
   <main>
-    <div class="brand-title">SporXX</div>
+    <div class="brand-block">
+      <div class="brand-title">SporXX</div>
+    </div>
 
     <div class="player-wrapper" id="playerBox">
       <div class="player-badge" id="playerBadge">
@@ -283,9 +515,13 @@
 
       <video id="videoPlayer" controls playsinline></video>
 
-      <div class="screen-placeholder" id="screenText">Lütfen kanal seçiniz</div>
+      <div class="screen-placeholder" id="screenText">
+        <div class="placeholder-icon">▶</div>
+        <div class="placeholder-text">Lütfen kanal seçiniz</div>
+      </div>
 
       <div class="player-controls">
+        <span></span>
         <button class="ctrl-btn" onclick="toggleFullscreen()">⛶ Tam Ekran</button>
       </div>
     </div>
